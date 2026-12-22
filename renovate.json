@@ -45,9 +45,15 @@
   ],
   "packageRules": [
     {
-      "description": "Majors wait for a human; everything else merges itself on green CI.",
-      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "description": "Everything merges itself on green CI, majors included.",
+      "matchUpdateTypes": ["major", "minor", "patch", "pin", "digest"],
       "automerge": true
+    },
+    {
+      "description": "Except majors of the images the chart deploys: CI only renders manifests, it never runs these images.",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["major"],
+      "automerge": false
     },
     {
       "description": "fix(deps) makes semantic-release publish a patch release for every Helm release.",

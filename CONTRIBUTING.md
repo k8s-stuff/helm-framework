@@ -110,8 +110,8 @@ Conventional Commits to `main`:
 
 Every new Helm release (3.x and 4.x) also produces a patch release: Renovate
 bumps the Helm versions pinned in the workflows in a `fix(deps):` PR and merges
-it once CI passes. Renovate's minor and patch PRs need no approval; its major
-updates, and everyone else's PRs, still do. See `renovate.json`.
+it once CI passes. Renovate merges all its other PRs the same way, except major
+updates of container images, which are merged by hand. See `renovate.json`.
 
 There is deliberately only **one** release/tag per version (`vX.Y.Z`).
 `chart-releaser-action`'s own `cr upload` step is not used, because it
