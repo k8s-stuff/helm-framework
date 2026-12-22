@@ -80,6 +80,9 @@ helm install my-release helm/helm-framework-test-template
 5. If you add a new template or helper, document it in the root `README.md`
    tables.
 6. Update the test template chart if needed to exercise your changes.
+7. If you changed `values.yaml` or the templates, run `helm-docs` and then
+   `node scripts/generate-skill.mjs --version <version in plugin.json>`; CI
+   fails when `plugins/` is stale.
 
 ## Cutting a Release
 
@@ -101,6 +104,14 @@ Conventional Commits to `main`:
      GitHub Release semantic-release already created
    - Run `cr index` to update the `gh-pages` branch `index.yaml` for classic
      Helm repo users, pointed at that release's asset
+
+3. Renovate then opens and merges a `docs:` PR that bumps the version in the
+   root `README.md` and `plugins/`.
+
+Every new Helm release (3.x and 4.x) also produces a patch release: Renovate
+bumps the Helm versions pinned in the workflows in a `fix(deps):` PR and merges
+it once CI passes. Renovate's minor and patch PRs need no approval; its major
+updates, and everyone else's PRs, still do. See `renovate.json`.
 
 There is deliberately only **one** release/tag per version (`vX.Y.Z`).
 `chart-releaser-action`'s own `cr upload` step is not used, because it
