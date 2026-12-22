@@ -16,6 +16,6 @@ jobs:
       # message that lands on main - that's what semantic-release actually
       # reads, not the individual in-PR commits. Lint the title, not commits.
       - name: Validate PR title
-        uses: amannn/action-semantic-pull-request@v5
+        uses: amannn/action-semantic-pull-request@v6
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
