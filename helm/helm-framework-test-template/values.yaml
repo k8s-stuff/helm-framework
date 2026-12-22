@@ -55,7 +55,7 @@ initContainer:
 # appended after the built-in CA-bundle / wait-for-job init containers.
 initContainers:
   - name: wait-for-database
-    image: busybox:1.28
+    image: busybox:1.38
     command: ['sh', '-c', 'until nc -z mydb 5432; do echo waiting for db; sleep 2; done;']
   - name: setup-permissions
     image: alpine:latest
