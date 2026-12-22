@@ -1,0 +1,83 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Applied on top of the defaults of the self-hosted runner. Renovate merges its own PRs once CI is green (platformAutomerge off): GitHub's native auto-merge ignores the app's exemption from the required review.",
+  "extends": ["config:recommended"],
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
+  "prConcurrentLimit": 10,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Helm versions CI tests and packages with",
+      "managerFilePatterns": ["/^\\.github/workflows/(lint|release)\\.yaml$/"],
+      "matchStrings": ["(?:helm-version|HELM_VERSION):\\s*(?<currentValue>v\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "helm/helm",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "description": "Published helm-framework version in the README and the Claude plugin",
+      "managerFilePatterns": ["/^README\\.md$/", "/^plugins/helm-framework/.+\\.(md|json)$/"],
+      "matchStrings": [
+        "--version (?<currentValue>\\d+\\.\\d+\\.\\d+)",
+        "\\bversion\"?: \"(?<currentValue>\\d+\\.\\d+\\.\\d+)\"",
+        "\\(v(?<currentValue>\\d+\\.\\d+\\.\\d+)(?:\\)| at generation time)",
+        "`(?<currentValue>\\d+\\.\\d+\\.\\d+)`"
+      ],
+      "depNameTemplate": "k8s-stuff/helm-framework",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Copies of the wait-for-job image tag outside values.yaml: template fallback and generated docs",
+      "managerFilePatterns": [
+        "/^helm/helm-framework/templates/_values\\.tpl$/",
+        "/^helm/helm-framework/README\\.md$/",
+        "/^plugins/helm-framework/.+\\.md$/"
+      ],
+      "matchStrings": [
+        "\"repository\":\"(?<depName>alpine/kubectl)\",\"tag\":\"(?<currentValue>[^\"]+)\"",
+        "default \"(?<depName>alpine/kubectl)\" \\}\\}:.*?default \"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Majors wait for a human; everything else merges itself on green CI.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "fix(deps) makes semantic-release publish a patch release for every Helm release.",
+      "matchPackageNames": ["helm/helm"],
+      "groupName": "helm",
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "deps",
+      "prPriority": 10
+    },
+    {
+      "description": "Keep the Helm 3 leg of the test matrix on Helm 3.",
+      "matchPackageNames": ["helm/helm"],
+      "matchCurrentValue": "/^v3\\./",
+      "allowedVersions": "<4.0.0"
+    },
+    {
+      "description": "This image ships in the chart, so its updates are released too.",
+      "matchPackageNames": ["alpine/kubectl"],
+      "semanticCommitType": "fix",
+      "semanticCommitScope": "deps"
+    },
+    {
+      "description": "Our own release: docs only. Must never be fix/feat, or each release would trigger the next one.",
+      "matchPackageNames": ["k8s-stuff/helm-framework"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "automerge": true,
+      "minimumReleaseAge": null,
+      "semanticCommitType": "docs",
+      "semanticCommitScope": null,
+      "prPriority": 10
+    }
+  ]
+}
