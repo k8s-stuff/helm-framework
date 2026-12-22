@@ -78,7 +78,7 @@ jobs:
         run: gh release upload "$GITHUB_REF_NAME" .cr-release-packages/*.tgz --clobber
 
       - name: Install cr
-        uses: helm/chart-releaser-action@v1.6.0
+        uses: helm/chart-releaser-action@v1.9.0
         with:
           install_only: true
 
