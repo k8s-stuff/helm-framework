@@ -35,7 +35,7 @@ ca-certificates.crt
 {{- end }}
 
 {{- define "helm-framework.values.initContainer.waitFor.image." -}}
-{{- (((.Values.initContainer).waitFor).image).repository | default "alpine/kubectl" }}:{{- (((.Values.initContainer).waitFor).image).tag | default "1.34.1" }}
+{{- (((.Values.initContainer).waitFor).image).repository | default "alpine/kubectl" }}:{{- (((.Values.initContainer).waitFor).image).tag | default "1.38.0" }}
 {{- end }}
 
 {{- define "helm-framework.values.affinity" -}}

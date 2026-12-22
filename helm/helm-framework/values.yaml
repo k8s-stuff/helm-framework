@@ -99,7 +99,7 @@ initContainer:
   waitFor:
     image:
       repository: alpine/kubectl
-      tag: "1.34.1"
+      tag: "1.38.0"
       pullPolicy: IfNotPresent
     # Timeout passed to the generated `kubectl wait` (ignored when custom args are set).
     timeout: "600s"
