@@ -70,7 +70,7 @@ imagePullSecrets: []
 image:
   repository: alpine
   pullPolicy: IfNotPresent
-  tag: "1.0.0"
+  tag: "3.25.1"
 
 # -- Override the main container's entrypoint. Empty uses the image's own
 # ENTRYPOINT. Useful when several releases of this chart share one image but

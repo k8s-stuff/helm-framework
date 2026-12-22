@@ -35,7 +35,7 @@ imagePullSecrets: []
 image:
   repository: alpine
   pullPolicy: IfNotPresent
-  tag: "1.0.0"
+  tag: "3.25.1"
 
 # Exercise the main container's command/args override so `helm template` renders it.
 command: ["/bin/sh"]
@@ -454,7 +454,7 @@ sidecars:
     image:
       repository: alpine
       pullPolicy: IfNotPresent
-      tag: "1.0.0"
+      tag: "3.25.1"
     service:
       port: 8081
       targetPort: 8080
