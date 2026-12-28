@@ -20,11 +20,13 @@ diagnose() {
 }
 
 helm dependency update >/dev/null
-# The other hook Job and the CA bundle use a placeholder image.
+# The other hook Job and the CA bundle use a placeholder image. Without an
+# explicit automount the chart itself has to give wait-for-job its API token.
 helm template e2e . \
   --set-json 'jobs=[]' \
   --set appSettings=null \
   --set initContainer.caBundle.enabled=false \
+  --set serviceAccount.automount=null \
   --set liquibase.database.url=jdbc:postgresql://postgres:5432/app \
   --set liquibase.database.userName=app \
   --set liquibase.database.password=e2e \
@@ -39,6 +41,7 @@ yq '{
   "spec": {
     "restartPolicy": "Never",
     "serviceAccountName": .serviceAccountName,
+    "automountServiceAccountToken": .automountServiceAccountToken,
     "containers": [.initContainers[] | select(.name == "wait-for-job")]
   }}' "$work/pod-spec.yaml" >"$work/wait.yaml"
 
