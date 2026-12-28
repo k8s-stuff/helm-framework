@@ -103,7 +103,7 @@ jobs:
       # A new entry is saved when the chart changes; until then, and as its
       # starting point, the latest one is used.
       - name: Cache Kubernetes schemas
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/kubeconform-cache
           key: kubeconform-schemas-${{ hashFiles('helm/**') }}
