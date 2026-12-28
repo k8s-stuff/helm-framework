@@ -387,7 +387,7 @@ jobs:
         run: kind create cluster --wait 120s
 
       - name: Run the migration against PostgreSQL
-        run: scripts/e2e-liquibase.sh
+        run: scripts/e2e-liquibase.sh --set-json liquibase.drivers=[]
 
   # Branch protection requires a check with this exact name, whatever Helm
   # versions the matrix holds. always(): a skipped required check counts as passed.
