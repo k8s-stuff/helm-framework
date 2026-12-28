@@ -376,13 +376,30 @@ jobs:
 
   # Branch protection requires a check with this exact name, whatever Helm
   # versions the matrix holds. always(): a skipped required check counts as passed.
+  # Runs the images the chart deploys, which the rendering checks above cannot.
+  migration:
+    name: Liquibase migration (kind)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create a kind cluster
+        run: kind create cluster --wait 120s
+
+      - name: Run the migration against PostgreSQL
+        run: scripts/e2e-liquibase.sh
+
+  # The required status check: its name is set in the branch protection of main.
   lint-result:
     name: Helm Lint & Chart Testing
-    needs: [lint]
+    needs: [lint, migration]
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require every Helm version to pass
+      - name: Require every Helm version and the migration to pass
         env:
-          RESULT: ${{ needs.lint.result }}
-        run: test "$RESULT" = success
+          LINT: ${{ needs.lint.result }}
+          MIGRATION: ${{ needs.migration.result }}
+        run: test "$LINT" = success && test "$MIGRATION" = success
