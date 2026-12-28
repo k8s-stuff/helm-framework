@@ -86,6 +86,12 @@
       "semanticCommitScope": "deps"
     },
     {
+      "description": "A major of a shipped image is at least a minor release of the chart, not a patch.",
+      "matchPackageNames": ["alpine/kubectl", "liquibase/liquibase"],
+      "matchUpdateTypes": ["major"],
+      "semanticCommitType": "feat"
+    },
+    {
       "description": "Our own release: docs only. Must never be fix/feat, or each release would trigger the next one.",
       "matchPackageNames": ["k8s-stuff/helm-framework"],
       "matchUpdateTypes": ["major", "minor", "patch"],
