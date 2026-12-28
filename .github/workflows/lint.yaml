@@ -227,6 +227,43 @@ jobs:
       # database.existingSecret is the only supported path for production
       # credentials. If the generated Secret is still rendered alongside it, a
       # plaintext password from values.yaml lands in the cluster anyway.
+      # Without a command and args the image prints its help and exits 0, so the
+      # migration is skipped and nothing fails.
+      - name: "Regression test - liquibase must run update by default"
+        working-directory: helm/helm-framework-test-template
+        run: |
+          set -eu
+          rendered=$(helm template helm-framework-test-template .)
+          if ! grep -A1 -- '- update$' <<<"$rendered" | grep -q -- '- --changeLogFile=changelog.xml'; then
+            echo "::error::The Liquibase Job has no 'update' args although the chart sets neither liquibase.command nor liquibase.args - see the fallback in _liquibase.tpl."
+            exit 1
+          fi
+
+      # The official Liquibase image has shipped without JDBC drivers since 5.0,
+      # which no rendering check notices: the migration fails at run time.
+      - name: "Regression test - liquibase 5+ must get its JDBC driver"
+        working-directory: helm/helm-framework-test-template
+        run: |
+          set -eu
+
+          check() { # <expected lpm package or none> <helm args...>
+            expected=$1; shift
+            rendered=$(helm template helm-framework-test-template . "$@")
+            actual=$(echo "$rendered" | grep -A3 -- '- lpm$' | sed -n 's/^ *- "\(.*\)"$/\1/p')
+            if [[ "${actual:-none}" != "$expected" ]]; then
+              echo "::error::Expected the install-drivers init container to install '$expected' but got '${actual:-none}' for: $* - see helm-framework.liquibase.drivers in _liquibase.tpl."
+              exit 1
+            fi
+          }
+
+          check mssql
+          check postgresql --set liquibase.database.url=jdbc:postgresql://db:5432/app
+          check postgresql --set liquibase.database.url=jdbc:postgresql://db:5432/app --set liquibase.image.repository=registry.example.com/liquibase/liquibase
+          check none --set-string liquibase.image.tag=4.33
+          check none --set liquibase.image.repository=registry.example.com/custom-liquibase
+          check none --set-json 'liquibase.drivers=[]'
+          check snowflake --set 'liquibase.drivers[0]=snowflake'
+
       - name: "Regression test - existingSecret must suppress the generated Secret"
         working-directory: helm/helm-framework-test-template
         run: |
