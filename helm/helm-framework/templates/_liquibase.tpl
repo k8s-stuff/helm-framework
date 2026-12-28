@@ -167,6 +167,7 @@ spec:
             {{- if $hasMigrations }}
             - name: liquibase-migrations
               mountPath: {{ ($lb.migrations).mountPath | default "/liquibase/migrations" | quote }}
+              subPath: migrations
               readOnly: true
             {{- end }}
             {{- with (include "helm-framework.job.commonVolumeMounts" . | trim) }}
@@ -190,6 +191,14 @@ spec:
         - name: liquibase-migrations
           configMap:
             name: {{ include "helm-framework.liquibase.migrations-configmap-name" . }}
+            # The files go into a subdirectory that is mounted by subPath: the
+            # root of a ConfigMap volume also holds `..data` and a timestamped
+            # directory, where `includeAll` finds every migration again.
+            items:
+              {{- range splitList " " (include "helm-framework.liquibase.migration-names" .) }}
+              - key: {{ . | quote }}
+                path: {{ printf "migrations/%s" . | quote }}
+              {{- end }}
         {{- end }}
         {{- with (include "helm-framework.job.commonVolumes" . | trim) }}
         {{- . | nindent 8 }}

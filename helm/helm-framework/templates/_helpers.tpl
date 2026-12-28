@@ -357,6 +357,20 @@ self-contained changelog needs none of them.
 {{- end }}
 
 {{/*
+The migrations ConfigMap's keys, space separated: basenames of the globbed
+files and names of the inline ones.
+*/}}
+{{- define "helm-framework.liquibase.migration-names" -}}
+{{- $names := keys (((.Values.liquibase).migrations).files | default dict) -}}
+{{- range $pattern := ((.Values.liquibase).migrations).paths -}}
+{{- range $path, $_ := $.Files.Glob $pattern -}}
+{{- $names = append $names (base $path) -}}
+{{- end -}}
+{{- end -}}
+{{- $names | uniq | sortAlpha | join " " -}}
+{{- end }}
+
+{{/*
 The JDBC URL. Two mutually exclusive ways to supply it, both fully in the
 chart author's hands — the framework ships no per-engine defaults, so adding
 or renaming a driver is never a breaking change here:
