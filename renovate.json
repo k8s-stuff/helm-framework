@@ -78,8 +78,8 @@
       "allowedVersions": "<4.0.0"
     },
     {
-      "description": "This image ships in the chart, so its updates are released too.",
-      "matchPackageNames": ["alpine/kubectl"],
+      "description": "These images ship in the chart, so their updates are released too.",
+      "matchPackageNames": ["alpine/kubectl", "liquibase/liquibase"],
       "groupName": null,
       "groupSlug": null,
       "semanticCommitType": "fix",
