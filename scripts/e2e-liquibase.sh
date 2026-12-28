@@ -33,13 +33,14 @@ helm template e2e . \
 yq 'select(.kind == "ServiceAccount"
   or (.metadata.name | test("-wait-for-jobs$"))
   or (.metadata.name | test("-liquibase(-|$)")))' "$work/all.yaml" >"$work/migration.yaml"
-yq 'select(.kind == "Deployment") | .spec.template.spec | {
+yq 'select(.kind == "Deployment") | .spec.template.spec' "$work/all.yaml" >"$work/pod-spec.yaml"
+yq '{
   "apiVersion": "v1", "kind": "Pod", "metadata": {"name": "wait-for-job"},
   "spec": {
     "restartPolicy": "Never",
     "serviceAccountName": .serviceAccountName,
     "containers": [.initContainers[] | select(.name == "wait-for-job")]
-  }}' "$work/all.yaml" >"$work/wait.yaml"
+  }}' "$work/pod-spec.yaml" >"$work/wait.yaml"
 
 kubectl run postgres --image=postgres:17-alpine --port=5432 --expose \
   --env=POSTGRES_DB=app --env=POSTGRES_USER=app --env=POSTGRES_PASSWORD=e2e
