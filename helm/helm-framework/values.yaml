@@ -826,7 +826,7 @@ liquibase:
   backoffLimit: 6
   image:
     repository: liquibase/liquibase
-    tag: "4.33"
+    tag: "5.0"
     pullPolicy: IfNotPresent
   command:
     - liquibase
