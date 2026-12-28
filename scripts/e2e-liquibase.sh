@@ -14,7 +14,7 @@ trap 'rm -rf "$work"' EXIT
 diagnose() {
   echo "::error::The Liquibase migration did not complete, see the logs below."
   kubectl get jobs,pods
-  kubectl describe pod wait-for-job | tail -20
+  kubectl logs wait-for-job --tail=20 || true
   kubectl logs -l app.kubernetes.io/instance=e2e --all-containers --prefix --tail=60 || true
   exit 1
 }
@@ -49,7 +49,13 @@ timeout 60 bash -c 'until kubectl exec postgres -- pg_isready -q -h 127.0.0.1 -U
 
 kubectl apply -f "$work/migration.yaml"
 kubectl apply -f "$work/wait.yaml"
-kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/wait-for-job --timeout=180s || diagnose
+phase=
+for _ in {1..90}; do
+  phase=$(kubectl get pod wait-for-job -o jsonpath='{.status.phase}')
+  [[ $phase == Succeeded || $phase == Failed ]] && break
+  sleep 2
+done
+[[ $phase == Succeeded ]] || diagnose
 
 kubectl exec postgres -- psql -h 127.0.0.1 -U app -d app -v ON_ERROR_STOP=1 \
   -c 'SELECT id, filename, exectype FROM databasechangelog' \
