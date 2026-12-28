@@ -208,6 +208,7 @@ not for authorizing deletion.
 - `liquibase.database.url`
 - `liquibase.database.urlTemplate`
 - `liquibase.database.userName`
+- `liquibase.drivers`
 - `liquibase.enabled`
 - `liquibase.extraEnvFrom`
 - `liquibase.extraEnvVars`

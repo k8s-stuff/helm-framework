@@ -828,6 +828,16 @@ liquibase:
     repository: liquibase/liquibase
     tag: "5.0"
     pullPolicy: IfNotPresent
+  # -- JDBC drivers, installed by an init container with Liquibase's package
+  # manager (`lpm`) before the migration. The official image stopped bundling
+  # drivers in 5.0, so `auto` installs the one that matches the JDBC URL
+  # (PostgreSQL, SQL Server, MariaDB, MySQL, Oracle, SQLite, Db2, Snowflake,
+  # Firebird). It does nothing for 4.x tags, for images other than
+  # `liquibase/liquibase`, or when you mount your own `/liquibase/lib`. Set a
+  # list of lpm package names to choose them yourself, e.g. ["postgresql"], or
+  # `[]` to install nothing. The download needs internet access from the
+  # cluster; without it, use an image that already contains the driver.
+  drivers: auto
   command:
     - liquibase
   args:
