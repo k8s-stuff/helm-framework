@@ -30,15 +30,15 @@
     },
     {
       "customType": "regex",
-      "description": "Copies of the wait-for-job image tag outside values.yaml: template fallback and generated docs",
+      "description": "Copies of the wait-for-job and Liquibase image tags outside values.yaml: template fallback and generated docs",
       "managerFilePatterns": [
-        "/^helm/helm-framework/templates/_values\\.tpl$/",
+        "/^helm/helm-framework/templates/_(values|liquibase)\\.tpl$/",
         "/^helm/helm-framework/README\\.md$/",
         "/^plugins/helm-framework/.+\\.md$/"
       ],
       "matchStrings": [
-        "\"repository\":\"(?<depName>alpine/kubectl)\",\"tag\":\"(?<currentValue>[^\"]+)\"",
-        "default \"(?<depName>alpine/kubectl)\" \\}\\}:.*?default \"(?<currentValue>[^\"]+)\""
+        "\"repository\":\"(?<depName>alpine/kubectl|liquibase/liquibase)\",\"tag\":\"(?<currentValue>[^\"]+)\"",
+        "default \"(?<depName>alpine/kubectl|liquibase/liquibase)\" \\}\\}:.*?default \"(?<currentValue>[^\"]+)\""
       ],
       "datasourceTemplate": "docker"
     }
@@ -78,8 +78,8 @@
       "allowedVersions": "<4.0.0"
     },
     {
-      "description": "This image ships in the chart, so its updates are released too.",
-      "matchPackageNames": ["alpine/kubectl"],
+      "description": "These images ship in the chart, so their updates are released too.",
+      "matchPackageNames": ["alpine/kubectl", "liquibase/liquibase"],
       "groupName": null,
       "groupSlug": null,
       "semanticCommitType": "fix",

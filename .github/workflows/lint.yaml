@@ -25,6 +25,17 @@ jobs:
       - name: Run tests
         run: npm test
 
+      # The version matches .pre-commit-config.yaml. main accepts changes only
+      # through PRs, so the README has to be current in the PR itself.
+      - name: Check the chart README is up to date (helm-docs)
+        run: |
+          curl -fsSL --retry 5 --retry-all-errors https://github.com/norwoodj/helm-docs/releases/download/v1.14.2/helm-docs_1.14.2_Linux_x86_64.tar.gz | tar xz -C "$RUNNER_TEMP" helm-docs
+          "$RUNNER_TEMP/helm-docs" --chart-search-root helm/helm-framework
+          if ! git diff --exit-code -- helm/helm-framework/README.md; then
+            echo "::error::The chart README is stale. Run: helm-docs --chart-search-root helm/helm-framework (v1.14.2)"
+            exit 1
+          fi
+
       # Releases only bump version strings in plugins/ (Renovate), so the
       # generated content has to be current in the PR that changes the chart.
       - name: Check the generated Claude skill is up to date
@@ -87,7 +98,16 @@ jobs:
         run: ct lint --target-branch ${{ github.event.repository.default_branch }} --chart-dirs helm
 
       - name: Install kubeconform
-        run: curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+        run: curl -fsSL --retry 5 --retry-all-errors https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+
+      # A new entry is saved when the chart changes; until then, and as its
+      # starting point, the latest one is used.
+      - name: Cache Kubernetes schemas
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/kubeconform-cache
+          key: kubeconform-schemas-${{ hashFiles('helm/**') }}
+          restore-keys: kubeconform-schemas-
 
       # helm lint/template only catch Go-template and chart-metadata errors, not
       # invalid apiVersions or malformed fields - validate the rendered output
@@ -97,20 +117,21 @@ jobs:
       # schema-location falls back to the community CRDs-catalog for those.
       - name: Validate rendering against Kubernetes schema (kubeconform)
         working-directory: helm/helm-framework-test-template
+        env:
+          KUBECONFORM: ${{ github.workspace }}/kubeconform
+          KUBECONFORM_CACHE: ${{ runner.temp }}/kubeconform-cache
         run: |
           set -eu
-          KUBECONFORM="$GITHUB_WORKSPACE/kubeconform -strict -summary -schema-location default -schema-location https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
-
           rendered_hpa=$(helm template helm-framework-test-template .)
           echo "$rendered_hpa"
-          echo "$rendered_hpa" | $KUBECONFORM
+          echo "$rendered_hpa" | "$GITHUB_WORKSPACE/scripts/kubeconform.sh"
 
           # KEDA and the HPA are mutually exclusive (chart fails fast if both
           # are enabled) - render a second time with KEDA on to independently
           # exercise the ScaledObject/TriggerAuthentication templates.
           rendered_keda=$(helm template helm-framework-test-template . --set keda.enabled=true --set horizontalPodAutoscaler.enabled=false)
           echo "$rendered_keda"
-          echo "$rendered_keda" | $KUBECONFORM
+          echo "$rendered_keda" | "$GITHUB_WORKSPACE/scripts/kubeconform.sh"
 
       # helm-framework.probes used Helm's `default` filter on initialDelaySeconds,
       # but `default` treats numeric 0 as empty - a consumer explicitly setting
