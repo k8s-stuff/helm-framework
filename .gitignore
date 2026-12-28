@@ -19,3 +19,6 @@ helm/helm-framework-test-template/charts/
 # Node / semantic-release
 node_modules/
 .VERSION
+
+# scripts/kubeconform.sh
+.kubeconform-cache/

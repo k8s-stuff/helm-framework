@@ -26,13 +26,13 @@ jobs:
         run: npm test
 
       # The version matches .pre-commit-config.yaml. main accepts changes only
-      # through PRs, so the README has to be current in the PR itself.
-      - name: Check the chart README is up to date (helm-docs)
+      # through PRs, so the READMEs have to be current in the PR itself.
+      - name: Check the chart READMEs are up to date (helm-docs)
         run: |
           curl -fsSL --retry 5 --retry-all-errors https://github.com/norwoodj/helm-docs/releases/download/v1.14.2/helm-docs_1.14.2_Linux_x86_64.tar.gz | tar xz -C "$RUNNER_TEMP" helm-docs
-          "$RUNNER_TEMP/helm-docs" --chart-search-root helm/helm-framework
-          if ! git diff --exit-code -- helm/helm-framework/README.md; then
-            echo "::error::The chart README is stale. Run: helm-docs --chart-search-root helm/helm-framework (v1.14.2)"
+          "$RUNNER_TEMP/helm-docs" --chart-search-root helm
+          if ! git diff --exit-code -- 'helm/*/README.md'; then
+            echo "::error::A chart README is stale. Run: helm-docs --chart-search-root helm (v1.14.2)"
             exit 1
           fi
 
