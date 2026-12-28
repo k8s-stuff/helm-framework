@@ -389,7 +389,7 @@ jobs:
         run: kind create cluster --wait 120s
 
       - name: Run the migration against PostgreSQL
-        run: scripts/e2e-liquibase.sh --set-json liquibase.drivers=[]
+        run: scripts/e2e-liquibase.sh
 
   # The required status check: its name is set in the branch protection of main.
   lint-result:
