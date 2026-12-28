@@ -374,8 +374,6 @@ jobs:
             exit 1
           fi
 
-  # Branch protection requires a check with this exact name, whatever Helm
-  # versions the matrix holds. always(): a skipped required check counts as passed.
   # Runs the images the chart deploys, which the rendering checks above cannot.
   migration:
     name: Liquibase migration (kind)
@@ -391,7 +389,8 @@ jobs:
       - name: Run the migration against PostgreSQL
         run: scripts/e2e-liquibase.sh
 
-  # The required status check: its name is set in the branch protection of main.
+  # Branch protection requires a check with this exact name, whatever Helm
+  # versions the matrix holds. always(): a skipped required check counts as passed.
   lint-result:
     name: Helm Lint & Chart Testing
     needs: [lint, migration]
