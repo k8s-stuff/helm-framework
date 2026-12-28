@@ -56,7 +56,7 @@ spec:
           securityContext:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-          image: "{{ ($lb.image).repository | default "liquibase/liquibase" }}:{{ ($lb.image).tag | default "4.33" }}"
+          image: "{{ ($lb.image).repository | default "liquibase/liquibase" }}:{{ ($lb.image).tag | default "5.0" }}"
           imagePullPolicy: {{ ($lb.image).pullPolicy | default "IfNotPresent" }}
           {{- with $lb.command }}
           command:

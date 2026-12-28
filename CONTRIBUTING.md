@@ -82,7 +82,7 @@ helm install my-release helm/helm-framework-test-template
 6. Update the test template chart if needed to exercise your changes.
 7. If you changed `values.yaml` or the templates, run `helm-docs` and then
    `node scripts/generate-skill.mjs --version <version in plugin.json>`; CI
-   fails when `plugins/` is stale.
+   fails when the chart README or `plugins/` is stale.
 
 ## Cutting a Release
 
