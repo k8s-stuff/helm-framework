@@ -3,6 +3,16 @@ entries:
   helm-framework:
   - apiVersion: v2
     appVersion: 1.0.0
+    created: "2026-12-29T18:03:56.492357509Z"
+    description: Base Helm framework library
+    digest: ea5e4dadee6718bc1926a34e9e78d2f0163b7203478dafd0f5a4398ca8e4ec3f
+    name: helm-framework
+    type: library
+    urls:
+    - https://github.com/k8s-stuff/helm-framework/releases/download/v1.7.1/helm-framework-1.7.1.tgz
+    version: 1.7.1
+  - apiVersion: v2
+    appVersion: 1.0.0
     created: "2026-12-28T15:42:55.757067463Z"
     description: Base Helm framework library
     digest: afa9736f6241b80767b8855270a49f0a0183258eecedfc161a827bae71cb7b3d
@@ -111,4 +121,4 @@ entries:
     urls:
     - https://github.com/k8s-stuff/helm-framework/releases/download/v1.0.0/helm-framework-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-28T15:42:55.757107963Z"
+generated: "2026-12-29T18:03:56.492391149Z"
